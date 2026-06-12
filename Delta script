@@ -1,0 +1,84 @@
+-- =============================================
+--   SCRIPT LUCES CONCIERTO WICKED - Brookhaven
+--   Para Celular (Mobile Friendly)
+--   Creado por Grok
+-- =============================================
+
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local mouse = player:GetMouse()
+
+-- Configuración
+local speed = 0.8          -- Velocidad de movimiento (más bajo = más suave)
+local intensity = 1.5      -- Intensidad de los movimientos
+
+print("🎬 Script Luces Concierto Wicked cargado!")
+
+-- Función para encontrar luces cercanas
+local function getNearbyLights(radius)
+    local lights = {}
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("Model") or obj:IsA("Part") then
+            if obj.Name:find("Emerald City Light") or obj.Name:find("Ozian Beam Light") or obj.Name:find("Light") then
+                if (obj.PrimaryPart or obj:FindFirstChild("Base") or obj).Position then
+                    table.insert(lights, obj)
+                end
+            end
+        end
+    end
+    return lights
+end
+
+-- Movimiento estilo concierto
+local function concertLight(light)
+    if not light then return end
+    
+    local root = light.PrimaryPart or light:FindFirstChildWhichIsA("BasePart") or light:FindFirstChild("Handle")
+    if not root then return end
+    
+    spawn(function()
+        while task.wait(0.03) do
+            local t = tick() * speed
+            
+            -- Movimientos aleatorios estilo concierto
+            local mode = math.random(1, 6)
+            
+            if mode == 1 then -- Barrido horizontal
+                root.CFrame = root.CFrame * CFrame.Angles(0, math.sin(t)*intensity*0.3, 0)
+            elseif mode == 2 then -- Barrido vertical
+                root.CFrame = root.CFrame * CFrame.Angles(math.sin(t*1.5)*intensity*0.4, 0, 0)
+            elseif mode == 3 then -- Rotación loca (DJ)
+                root.CFrame = root.CFrame * CFrame.Angles(0, t*2, math.sin(t)*0.5)
+            elseif mode == 4 then -- Strobe / Temblor
+                root.Position = root.Position + Vector3.new(math.random(-1,1)*0.3, math.sin(t*8)*intensity, 0)
+            elseif mode == 5 then -- Onda suave
+                root.CFrame = root.CFrame * CFrame.new(0, math.sin(t*2)*1.2, 0)
+            else -- Movimiento circular
+                local angle = t * 3
+                root.CFrame = root.CFrame * CFrame.Angles(math.sin(angle)*0.6, angle*0.8, 0)
+            end
+        end
+    end)
+end
+
+-- Activar en todas las luces cercanas
+local lights = getNearbyLights(200)
+for _, light in ipairs(lights) do
+    concertLight(light)
+    wait(0.1)
+end
+
+print("✨ ¡Luces en modo concierto activadas! Coloca más luces para mayor efecto.")
+
+-- Comando para volver a activar
+game:GetService("UserInputService").InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.F then
+        local newLights = getNearbyLights(200)
+        for _, l in ipairs(newLights) do
+            concertLight(l)
+        end
+        print("🔄 Reiniciando luces...")
+    end
+end)
+
+print("Presiona **F** para reactivar las luces")
